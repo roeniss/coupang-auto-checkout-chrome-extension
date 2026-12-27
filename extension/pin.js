@@ -1,24 +1,51 @@
 /**
  * 결제 비밀번호 보관
  *
- * 브라우저를 다시 켜도 유지되도록 storage.local에 저장한다. 암호화되지 않지만, storage.sync와 달리 이 기기에만 남는다.
+ * 브라우저를 다시 켜도 유지되도록 이 기기에 저장한다. (다른 기기로 동기화하지 않음)
+ * 비밀번호는 AES-GCM으로 암호화해 storage.local에, 키는 내보낼 수 없는 CryptoKey로 IndexedDB에 따로 둔다.
+ * 파일에서 비밀번호가 그대로 보이지 않게 하는 용도이며, 이 브라우저를 쓸 수 있는 사람까지 막지는 못한다.
  */
 
 /** 같은 결제에서 비밀번호를 다시 전달하지 않는 시간 */
 const REUSE_DELAY = 10 * 60 * 1000;
 
-export async function loadPin() {
-  const { pin } = await chrome.storage.local.get("pin");
-  return pin ?? null;
+export async function savePin(pin) {
+  const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, [
+    "encrypt",
+    "decrypt",
+  ]);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv },
+    key,
+    new TextEncoder().encode(pin),
+  );
+
+  await useKeyStore("readwrite", (store) => store.put(key, "pin"));
+  await chrome.storage.local.set({ pin: { iv: [...iv], data: [...new Uint8Array(data)] } });
+  await chrome.storage.session.remove("lastUse");
 }
 
-export async function savePin(pin) {
-  await chrome.storage.session.remove("lastUse");
-  await chrome.storage.local.set({ pin });
+/** @returns {Promise<string | null>} 저장된 적이 없거나 복호화할 수 없으면 null */
+export async function loadPin() {
+  const { pin } = await chrome.storage.local.get("pin");
+  const key = await useKeyStore("readonly", (store) => store.get("pin"));
+  if (!pin?.data || !key) return null;
+
+  try {
+    const iv = new Uint8Array(pin.iv);
+    const data = new Uint8Array(pin.data);
+    return new TextDecoder().decode(
+      await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data),
+    );
+  } catch {
+    return null;
+  }
 }
 
 export async function removePin() {
   await chrome.storage.local.remove("pin");
+  await useKeyStore("readwrite", (store) => store.delete("pin"));
 }
 
 /**
@@ -35,4 +62,24 @@ export async function takePin(checkout) {
   const pin = await loadPin();
   if (pin) await chrome.storage.session.set({ lastUse: { checkout, time: Date.now() } });
   return pin;
+}
+
+/**
+ * @param {IDBTransactionMode} mode
+ * @param {(store: IDBObjectStore) => IDBRequest} run
+ */
+function useKeyStore(mode, run) {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open("pin", 1);
+    open.onupgradeneeded = () => open.result.createObjectStore("keys");
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      const transaction = db.transaction("keys", mode);
+      const request = run(transaction.objectStore("keys"));
+      transaction.oncomplete = () => resolve(request.result);
+      transaction.onabort = () => reject(transaction.error);
+      db.close(); // 진행 중인 트랜잭션이 끝난 뒤에 닫힘
+    };
+  });
 }

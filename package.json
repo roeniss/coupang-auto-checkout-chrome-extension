@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "playwright test"
+    "test": "playwright test",
+    "package": "mkdir -p dist && rm -f dist/extension.zip && cd extension && zip -qr ../dist/extension.zip . -x \".*\""
   },
   "devDependencies": {
     "@playwright/test": "1.65.2"

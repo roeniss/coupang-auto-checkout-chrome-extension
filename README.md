@@ -17,7 +17,7 @@
 비밀번호는 브라우저를 다시 켜도 유지됩니다. 자동 입력을 끄려면 저장된 비밀번호를 삭제하세요.
 
 > [!CAUTION]
-> 비밀번호는 이 기기에만 저장되고 다른 기기로 동기화되지 않지만, **암호화되지 않습니다.** 이 브라우저를 쓸 수 있는 사람은 누구나 결제할 수 있으니 다른 사람과 함께 쓰는 컴퓨터에서는 사용하지 마세요.
+> 비밀번호는 이 기기에만 암호화해서 저장하고 다른 기기로 동기화하지 않습니다. 하지만 자동 입력을 위해 확장 프로그램이 스스로 풀 수 있어야 하므로, 이 브라우저를 쓸 수 있는 사람은 누구나 결제할 수 있으니 다른 사람과 함께 쓰는 컴퓨터에서는 사용하지 마세요.
 
 ## 동작 방식
 
@@ -34,7 +34,7 @@
 | ---------------------------------------- | ------------------------------------------------------ |
 | [content.js](extension/content.js)       | 비밀번호 창을 확인하고 버튼을 누름                     |
 | [keypad.js](extension/keypad.js)         | 키패드 숫자 인식                                       |
-| [pin.js](extension/pin.js)               | 비밀번호 보관 (`storage.local`)                        |
+| [pin.js](extension/pin.js)               | 비밀번호 보관 (AES-GCM으로 암호화)                     |
 | [background.js](extension/background.js) | 쿠팡 비밀번호 페이지에서 요청한 경우에만 비밀번호 전달 |
 
 ## 테스트
@@ -46,6 +46,14 @@ pnpm install
 pnpm exec playwright install chromium
 pnpm test
 ```
+
+## 배포
+
+`pnpm run package`로 만든 `dist/extension.zip`을 Chrome 웹 스토어에 올립니다. 등록 내용은 [store/listing.md](store/listing.md)에 있습니다.
+
+## 개인정보
+
+[개인정보처리방침](PRIVACY.md)을 참고하세요.
 
 ## 참고
 

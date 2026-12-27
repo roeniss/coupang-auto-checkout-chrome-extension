@@ -169,6 +169,27 @@ test("브라우저를 다시 켜도 입력", async ({}, testInfo) => {
   await after.close();
 });
 
+test("비밀번호를 암호화해서 저장", async ({ page, extensionUrl }) => {
+  await savePin(page, extensionUrl);
+  const { stored, exported } = await page.evaluate(async () => {
+    const { pin } = await chrome.storage.local.get("pin");
+    const key = await new Promise((resolve) => {
+      const open = indexedDB.open("pin");
+      open.onsuccess = () => {
+        const request = open.result.transaction("keys").objectStore("keys").get("pin");
+        request.onsuccess = () => resolve(request.result);
+      };
+    });
+    return {
+      stored: { text: String.fromCharCode(...pin.data), algorithm: key.algorithm },
+      exported: await crypto.subtle.exportKey("raw", key).catch((error) => error.name),
+    };
+  });
+  expect(stored.text).not.toContain(PIN);
+  expect(stored.algorithm).toEqual({ name: "AES-GCM", length: 256 });
+  expect(exported).toBe("InvalidAccessError");
+});
+
 test("오류 안내가 떠 있으면 입력하지 않음", async ({ page, extensionUrl }) => {
   await savePin(page, extensionUrl);
   await expectNotEntered(await openPinPage(page, { error: "비밀번호가 일치하지 않습니다." }));

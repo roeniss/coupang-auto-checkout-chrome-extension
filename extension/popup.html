@@ -9,6 +9,20 @@
   <body>
     <h1>쿠팡 결제 비밀번호</h1>
     <p id="status" role="status"></p>
+    <p class="warning">
+      저장해 두면 <strong>결제하기를 누르는 즉시 결제됩니다.</strong> 누르기 전에 상품과 금액을
+      확인하세요.
+    </p>
+    <p>
+      비밀번호는 쿠팡 결제 비밀번호 창에 입력하는 데만 사용합니다. 이 기기에만 암호화해서 저장하며
+      외부로 보내지 않습니다. 이 브라우저를 쓸 수 있는 사람은 누구나 결제할 수 있으니 함께 쓰는
+      컴퓨터에서는 저장하지 마세요.
+      <a
+        href="https://github.com/roeniss/coupang-auto-checkout-chrome-extension/blob/main/PRIVACY.md"
+        target="_blank"
+        >개인정보처리방침</a
+      >
+    </p>
     <form>
       <input
         aria-label="결제 비밀번호 6자리"
@@ -23,14 +37,9 @@
         title="숫자 6자리"
         type="password"
       />
-      <button type="submit">저장</button>
+      <button type="submit">동의하고 저장</button>
     </form>
     <label><input id="show" type="checkbox" /> 입력한 비밀번호 보기</label>
     <button id="remove" type="button" hidden>저장된 비밀번호 삭제</button>
-    <p class="warning">
-      저장해 두면 <strong>결제하기를 누르는 즉시 결제됩니다.</strong> 누르기 전에 상품과 금액을
-      확인하세요.
-    </p>
-    <p>비밀번호는 이 기기에만 암호화 없이 저장되며, 삭제할 때까지 유지됩니다.</p>
   </body>
 </html>
