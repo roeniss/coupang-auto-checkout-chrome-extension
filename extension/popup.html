@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>쿠팡 결제 비밀번호 자동 입력</title>
+    <link rel="stylesheet" href="popup.css" />
+    <script type="module" src="popup.js"></script>
+  </head>
+  <body>
+    <h1>쿠팡 결제 비밀번호</h1>
+    <p id="status" role="status"></p>
+    <form>
+      <input
+        aria-label="결제 비밀번호 6자리"
+        autocomplete="off"
+        autofocus
+        inputmode="numeric"
+        maxlength="6"
+        name="pin"
+        pattern="[0-9]{6}"
+        placeholder="숫자 6자리"
+        required
+        title="숫자 6자리"
+        type="password"
+      />
+      <button type="submit">저장</button>
+    </form>
+    <label><input id="show" type="checkbox" /> 입력한 비밀번호 보기</label>
+    <button id="remove" type="button" hidden>저장된 비밀번호 삭제</button>
+    <p class="warning">
+      저장해 두면 <strong>결제하기를 누르는 즉시 결제됩니다.</strong> 누르기 전에 상품과 금액을
+      확인하세요.
+    </p>
+    <p>비밀번호는 메모리에만 저장되고 브라우저를 종료하면 지워집니다.</p>
+  </body>
+</html>
