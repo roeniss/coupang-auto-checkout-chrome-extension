@@ -16,20 +16,27 @@ const SPRITE_DIGITS = "7920145836";
 
 const EXTENSION = path.resolve("extension");
 
+const launch = (userDataDir) =>
+  chromium.launchPersistentContext(userDataDir, {
+    channel: "chromium",
+    args: [`--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`],
+  });
+
 const test = base.extend({
   context: async ({}, use) => {
-    const context = await chromium.launchPersistentContext("", {
-      channel: "chromium",
-      args: [`--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`],
-    });
+    const context = await launch("");
     await use(context);
     await context.close();
   },
   extensionUrl: async ({ context }, use) => {
-    const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
-    await use(new URL("/", worker.url()).href);
+    await use(await getExtensionUrl(context));
   },
 });
+
+async function getExtensionUrl(context) {
+  const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
+  return new URL("/", worker.url()).href;
+}
 
 function pinPage(layout, error) {
   const keys = Array.from(layout, (_, i) => {
@@ -149,6 +156,17 @@ test("비밀번호를 다시 저장하면 같은 결제에서도 입력", async 
 
   await savePin(page, extensionUrl);
   await expectEntered(await openPinPage(page));
+});
+
+test("브라우저를 다시 켜도 입력", async ({}, testInfo) => {
+  const userDataDir = testInfo.outputPath("profile");
+  const before = await launch(userDataDir);
+  await savePin(await before.newPage(), await getExtensionUrl(before));
+  await before.close();
+
+  const after = await launch(userDataDir);
+  await expectEntered(await openPinPage(await after.newPage()));
+  await after.close();
 });
 
 test("오류 안내가 떠 있으면 입력하지 않음", async ({ page, extensionUrl }) => {
