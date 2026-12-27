@@ -82,10 +82,9 @@ https://github.com/roeniss/coupang-auto-checkout-chrome-extension/blob/main/PRIV
 ## 테스트 안내
 
 ```
-The extension only runs on Coupang's payment PIN page, which appears after pressing the pay button with a Korean Coupang account that has a registered payment method. Entering a correct PIN completes a real purchase, so no test account is provided.
+This extension only runs on Coupang's payment PIN page, shown after pressing the pay button with a Korean Coupang account. Entering a correct PIN completes a real purchase, so no test account is provided.
 
-To verify the behavior without a purchase, use the automated tests in the source repository. They load this extension in Chromium and run it against a mock of the PIN page:
+To verify without a purchase, run the automated tests, which load the extension against a mock PIN page:
 https://github.com/roeniss/coupang-auto-checkout-chrome-extension
-
 pnpm install && pnpm exec playwright install chromium && pnpm test
 ```
