@@ -10,26 +10,23 @@
 const REUSE_DELAY = 10 * 60 * 1000;
 
 export async function savePin(pin) {
-  const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, [
-    "encrypt",
-    "decrypt",
-  ]);
+  await chrome.storage.session.remove("lastUse");
+
+  // 저장하는 도중에 팝업이 닫혀도 전에 저장한 비밀번호를 풀 수 있도록 키는 바꾸지 않음
+  const key = (await loadKey()) ?? (await createKey());
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const data = await crypto.subtle.encrypt(
     { name: "AES-GCM", iv },
     key,
     new TextEncoder().encode(pin),
   );
-
-  await useKeyStore("readwrite", (store) => store.put(key, "pin"));
   await chrome.storage.local.set({ pin: { iv: [...iv], data: [...new Uint8Array(data)] } });
-  await chrome.storage.session.remove("lastUse");
 }
 
 /** @returns {Promise<string | null>} 저장된 적이 없거나 복호화할 수 없으면 null */
 export async function loadPin() {
   const { pin } = await chrome.storage.local.get("pin");
-  const key = await useKeyStore("readonly", (store) => store.get("pin"));
+  const key = await loadKey();
   if (!pin?.data || !key) return null;
 
   try {
@@ -62,6 +59,17 @@ export async function takePin(checkout) {
   const pin = await loadPin();
   if (pin) await chrome.storage.session.set({ lastUse: { checkout, time: Date.now() } });
   return pin;
+}
+
+function loadKey() {
+  return useKeyStore("readonly", (store) => store.get("pin"));
+}
+
+async function createKey() {
+  const algorithm = { name: "AES-GCM", length: 256 };
+  const key = await crypto.subtle.generateKey(algorithm, false, ["encrypt", "decrypt"]);
+  await useKeyStore("readwrite", (store) => store.put(key, "pin"));
+  return key;
 }
 
 /**

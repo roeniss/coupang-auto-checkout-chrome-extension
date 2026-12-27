@@ -108,6 +108,8 @@ async function savePin(page, extensionUrl) {
   await page.goto(`${extensionUrl}popup.html`);
   await page.locator("[name=pin]").fill(PIN);
   await page.locator("[name=pin]").press("Enter");
+  // 저장이 끝나면 입력칸이 비워짐
+  await expect(page.locator("[name=pin]")).toHaveValue("");
   await expect(page.locator("#status")).toContainText("켜짐");
 }
 
@@ -156,6 +158,19 @@ test("비밀번호를 다시 저장하면 같은 결제에서도 입력", async 
 
   await savePin(page, extensionUrl);
   await expectEntered(await openPinPage(page));
+});
+
+test("다시 저장하는 도중에 팝업이 닫혀도 저장된 비밀번호를 유지", async ({
+  page,
+  extensionUrl,
+}) => {
+  await savePin(page, extensionUrl);
+  await page.locator("[name=pin]").fill(PIN);
+  await page.locator("[name=pin]").press("Enter");
+  await page.goto("about:blank");
+
+  await page.goto(`${extensionUrl}popup.html`);
+  await expect(page.locator("#status")).toContainText("켜짐");
 });
 
 test("브라우저를 다시 켜도 입력", async ({}, testInfo) => {
