@@ -1,6 +1,6 @@
 # coupang-auto-checkout-chrome-extension
 
-쿠팡 결제 비밀번호(6자리) 창이 열리면 저장해 둔 비밀번호를 자동으로 입력하는 크롬 확장 프로그램입니다.
+쿠팡 결제 비밀번호(6자리) 창이 열리면 저장해 둔 비밀번호를 자동으로 입력하는 브라우저 확장 프로그램입니다.
 
 > [!WARNING]
 > 비밀번호를 저장해 두면 **결제하기를 누르는 즉시 결제됩니다.** 누르기 전에 상품과 금액을 확인하세요.
@@ -49,7 +49,7 @@ pnpm test
 
 ## 배포
 
-`pnpm run package`로 만든 `dist/extension.zip`을 Chrome 웹 스토어에 올립니다. 등록 내용은 [store/listing.md](store/listing.md)에 있습니다.
+`pnpm run package`로 만든 zip을 스토어에 올립니다. `dist/extension.zip`은 Chrome, Edge, 웨일용이고 `dist/firefox.zip`은 Firefox용입니다. 등록 내용은 [store/listing.md](store/listing.md)에 있습니다.
 
 ## 개인정보
 

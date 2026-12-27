@@ -1,4 +1,6 @@
-# Chrome 웹 스토어 등록 내용
+# 스토어 등록 내용
+
+Chrome 웹 스토어 기준이며, 다른 스토어는 [아래](#다른-스토어)에 적은 것만 다릅니다.
 
 [개발자 대시보드](https://chrome.google.com/webstore/devconsole)에 그대로 붙여 넣는 용도입니다. 이름과 요약은 `extension/manifest.json`에서 자동으로 채워집니다.
 
@@ -88,3 +90,11 @@ To verify without a purchase, run the automated tests, which load the extension 
 https://github.com/roeniss/coupang-auto-checkout-chrome-extension
 pnpm install && pnpm exec playwright install chromium && pnpm test
 ```
+
+## 다른 스토어
+
+| 스토어                                                                 | 파일                 | 다른 점                                                                                                                                       |
+| ---------------------------------------------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Edge](https://partner.microsoft.com/dashboard/microsoftedge/overview) | `dist/extension.zip` | 로고는 `store/logo-300.png`, 원격 코드 사용은 "아니요"                                                                                        |
+| [웨일](https://store.whale.naver.com/developers)                       | `dist/extension.zip` | 아이콘, 스크린샷, 상세 설명, 분류, 공개 설정만 입력                                                                                           |
+| [Firefox](https://addons.mozilla.org/developers/)                      | `dist/firefox.zip`   | 라이선스는 "All Rights Reserved", 심사자 안내에는 위의 테스트 안내를 입력. 코드를 압축하거나 변환하지 않으므로 소스 코드는 따로 제출하지 않음 |

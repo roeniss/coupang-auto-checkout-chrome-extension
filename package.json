@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "playwright test",
-    "package": "mkdir -p dist && rm -f dist/extension.zip && cd extension && zip -qr ../dist/extension.zip . -x \".*\""
+    "package": "node scripts/package.js"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2"
