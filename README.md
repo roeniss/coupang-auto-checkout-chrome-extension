@@ -58,3 +58,7 @@ pnpm test
 ## 참고
 
 [korea-auth-filler](https://github.com/Xeonlink/korea-auth-filler)(본인인증 자동 채우기 확장 프로그램)에서 아이디어를 얻었습니다.
+
+## 라이선스
+
+[MIT](LICENSE)
