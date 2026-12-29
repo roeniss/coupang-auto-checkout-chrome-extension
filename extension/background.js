@@ -1,8 +1,17 @@
-import { takePin } from "./pin.js";
+import { claimAutoPay, takePin } from "./pin.js";
 
 const PIN_PAGE = "https://rocketpay.coupang.com/rocketpay/pay/authentication";
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.type === "claim-autopay") {
+    if (!sender.tab || !sender.url?.startsWith("https://checkout.coupang.com/")) {
+      sendResponse(false);
+      return;
+    }
+    claimAutoPay(stripQuery(sender.url)).then(sendResponse);
+    return true;
+  }
+
   if (message.type !== "take-pin") return;
 
   // 결제 비밀번호 페이지에서 요청한 경우에만 전달

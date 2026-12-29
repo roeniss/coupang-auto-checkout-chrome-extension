@@ -61,6 +61,19 @@ export async function takePin(checkout) {
   return pin;
 }
 
+/**
+ * 결제하기 자동 클릭을 결제마다 한 번만 허용
+ * @param {string} checkout 결제를 구분하는 값
+ */
+export async function claimAutoPay(checkout) {
+  const { lastAutoPay } = await chrome.storage.session.get("lastAutoPay");
+  if (lastAutoPay?.checkout === checkout && Date.now() - lastAutoPay.time < REUSE_DELAY) {
+    return false;
+  }
+  await chrome.storage.session.set({ lastAutoPay: { checkout, time: Date.now() } });
+  return true;
+}
+
 function loadKey() {
   return useKeyStore("readonly", (store) => store.get("pin"));
 }

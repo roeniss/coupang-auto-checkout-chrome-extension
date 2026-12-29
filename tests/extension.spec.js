@@ -232,3 +232,73 @@ test("비밀번호 페이지가 아니면 비밀번호를 전달하지 않음", 
   const pin = await page.evaluate(() => chrome.runtime.sendMessage({ type: "take-pin" }));
   expect(pin).toBeNull();
 });
+
+/** 구조는 2026-12-29 쿠팡 주문/결제 화면의 결제하기 버튼에서 가져온 것 */
+async function openCheckoutPage(page, url = CHECKOUT_URL) {
+  await page.context().route(/^https:\/\/[^/]*coupang\.com\//, (route) =>
+    route.fulfill({
+      contentType: "text/html; charset=utf-8",
+      body: `<!doctype html><meta charset="utf-8"><h1 style="margin-top: 120px">주문/결제</h1>
+        <div id="purchase"><button type="submit"><span>결제하기</span></button></div>
+        <script>
+          window.clicks = 0;
+          document.querySelector("#purchase button").onclick = () => window.clicks++;
+        </script>`,
+    }),
+  );
+  await page.goto(url);
+}
+
+async function enableAutoPay(page, extensionUrl, seconds = 2) {
+  await page.goto(`${extensionUrl}popup.html`);
+  await page.locator("#seconds").fill(String(seconds));
+  await page.locator("#seconds").blur();
+  await page.locator("#autopay").check();
+  await expect
+    .poll(() => page.evaluate(async () => (await chrome.storage.local.get("autoPay")).autoPay))
+    .toEqual({ enabled: true, seconds });
+}
+
+const getClicks = (page) => page.evaluate(() => window.clicks);
+
+async function expectNotClicked(page) {
+  await page.waitForTimeout(3500);
+  expect(await getClicks(page)).toBe(0);
+}
+
+test("자동 클릭은 기본으로 꺼져 있음", async ({ page }) => {
+  await openCheckoutPage(page);
+  await expectNotClicked(page);
+});
+
+test("설정한 시간이 지나면 결제하기를 한 번 누름", async ({ page, extensionUrl }) => {
+  await enableAutoPay(page, extensionUrl);
+  await openCheckoutPage(page);
+  await expect(page.locator("#autopay-banner")).toContainText("초 후");
+  expect(await getClicks(page)).toBe(0);
+  await expect.poll(() => getClicks(page)).toBe(1);
+
+  // 같은 결제에서는 다시 누르지 않음
+  await page.reload();
+  await expectNotClicked(page);
+  await expect(page.locator("#autopay-banner")).toContainText("이미 한 번");
+
+  // 다른 결제에서는 누름
+  await openCheckoutPage(page, `${CHECKOUT_URL}2`);
+  await expect.poll(() => getClicks(page)).toBe(1);
+});
+
+for (const [name, cancel] of [
+  ["취소 버튼", (page) => page.getByRole("button", { name: "취소" }).click()],
+  ["페이지 클릭", (page) => page.locator("h1").click()],
+  ["키 입력", (page) => page.keyboard.press("Escape")],
+]) {
+  test(`${name}으로 자동 클릭 취소`, async ({ page, extensionUrl }) => {
+    await enableAutoPay(page, extensionUrl);
+    await openCheckoutPage(page);
+    await expect(page.locator("#autopay-banner")).toContainText("초 후");
+    await cancel(page);
+    await expect(page.locator("#autopay-banner")).toContainText("취소했습니다");
+    await expectNotClicked(page);
+  });
+}

@@ -41,5 +41,15 @@
     </form>
     <label><input id="show" type="checkbox" /> 입력한 비밀번호 보기</label>
     <button id="remove" type="button" hidden>저장된 비밀번호 삭제</button>
+
+    <h2>결제하기 자동 클릭</h2>
+    <label><input id="autopay" type="checkbox" /> 주문/결제 페이지에서 자동으로 누르기</label>
+    <label>
+      <input id="seconds" type="number" min="1" max="60" step="1" value="5" /> 초 후에 누르기
+    </label>
+    <p class="warning">
+      켜 두면 주문/결제 페이지를 여는 것만으로 <strong>결제가 진행됩니다.</strong> 취소하려면 시간이
+      지나기 전에 페이지를 클릭하거나 키를 누르세요.
+    </p>
   </body>
 </html>

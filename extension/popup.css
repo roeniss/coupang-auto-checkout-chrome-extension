@@ -13,8 +13,17 @@ h1 {
   margin: 0;
   font-size: 16px;
 }
+h2 {
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid #8884;
+  font-size: 14px;
+}
 p {
   margin: 8px 0;
+}
+#seconds {
+  width: 48px;
 }
 form {
   display: flex;

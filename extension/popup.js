@@ -33,4 +33,26 @@ remove.addEventListener("click", async () => {
   await render();
 });
 
+const autoPay = document.querySelector("#autopay");
+const seconds = document.querySelector("#seconds");
+
+async function saveAutoPay() {
+  // 범위를 벗어난 값은 저장하지 않고 직전 값을 유지
+  if (!seconds.validity.valid || !seconds.value) return renderAutoPay();
+  await chrome.storage.session.remove("lastAutoPay");
+  await chrome.storage.local.set({
+    autoPay: { enabled: autoPay.checked, seconds: seconds.valueAsNumber },
+  });
+}
+
+async function renderAutoPay() {
+  const { autoPay: settings } = await chrome.storage.local.get("autoPay");
+  autoPay.checked = settings?.enabled ?? false;
+  seconds.value = settings?.seconds ?? 5;
+}
+
+autoPay.addEventListener("change", saveAutoPay);
+seconds.addEventListener("change", saveAutoPay);
+
 render();
+renderAutoPay();
